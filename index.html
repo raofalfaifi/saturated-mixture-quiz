@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saturated Liquid–Vapor Mixture Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #13132b;
+    --card: #1a1a35;
+    --accent: #e040fb;
+    --accent2: #00e5ff;
+    --correct: #00e676;
+    --wrong: #ff1744;
+    --text: #e8e8ff;
+    --muted: #7070a0;
+    --border: rgba(224,64,251,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 16px 60px;
+    background-image: radial-gradient(ellipse at 20% 10%, rgba(224,64,251,0.08) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 90%, rgba(0,229,255,0.06) 0%, transparent 60%);
+  }
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--accent);
+    letter-spacing: -1px;
+    text-shadow: 0 0 30px rgba(224,64,251,0.4);
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+    font-weight: 300;
+  }
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 680px;
+    height: 4px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .counter {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 30px 28px;
+    max-width: 680px;
+    width: 100%;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(224,64,251,0.05);
+    animation: slideIn 0.35s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .question-num {
+    font-size: 0.72rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 26px;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .option-btn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 13px 18px;
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: rgba(224,64,251,0.08);
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+  .option-btn .letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.2s;
+  }
+  .option-btn.correct {
+    background: rgba(0,230,118,0.1);
+    border-color: var(--correct);
+  }
+  .option-btn.correct .letter {
+    background: var(--correct);
+    color: #000;
+    border-color: var(--correct);
+  }
+  .option-btn.wrong {
+    background: rgba(255,23,68,0.1);
+    border-color: var(--wrong);
+  }
+  .option-btn.wrong .letter {
+    background: var(--wrong);
+    color: #fff;
+    border-color: var(--wrong);
+  }
+  .option-btn:disabled { cursor: default; }
+  .feedback {
+    margin-top: 20px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .feedback.correct {
+    display: block;
+    background: rgba(0,230,118,0.08);
+    border: 1px solid rgba(0,230,118,0.3);
+    color: #b9ffd8;
+  }
+  .feedback.wrong {
+    display: block;
+    background: rgba(255,23,68,0.08);
+    border: 1px solid rgba(255,23,68,0.3);
+    color: #ffb3b3;
+  }
+  .feedback strong { font-weight: 700; }
+  .next-btn {
+    margin-top: 22px;
+    background: linear-gradient(135deg, var(--accent), #aa00ff);
+    border: none;
+    border-radius: 12px;
+    padding: 13px 32px;
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+    box-shadow: 0 4px 20px rgba(224,64,251,0.3);
+  }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(224,64,251,0.45); }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 48px 32px;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    display: none;
+    animation: slideIn 0.4s ease;
+  }
+  .result-card h2 {
+    font-size: 2rem;
+    font-family: 'Space Mono', monospace;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .score-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 24px auto;
+    box-shadow: 0 0 40px rgba(224,64,251,0.25), inset 0 0 30px rgba(224,64,251,0.05);
+  }
+  .score-circle .score-num {
+    font-size: 2.8rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-circle .score-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .score-msg {
+    font-size: 1.05rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .restart-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 12px 32px;
+    color: var(--accent);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .restart-btn:hover {
+    background: rgba(224,64,251,0.1);
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Saturated Liquid–Vapor Mixture</h1>
+  <p>Thermodynamics · Quality of Steam · 20 Questions</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+<div class="counter" id="counter">QUESTION 1 / 20</div>
+
+<div class="quiz-card" id="quizCard">
+  <div class="question-num" id="questionNum">Q01</div>
+  <div class="question-text" id="questionText"></div>
+  <div class="options" id="optionsContainer"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<div class="result-card" id="resultCard">
+  <h2>Quiz Complete!</h2>
+  <div class="score-circle">
+    <div class="score-num" id="finalScore">0</div>
+    <div class="score-label">out of 20</div>
+  </div>
+  <div class="score-msg" id="scoreMsg"></div>
+  <button class="restart-btn" onclick="restartQuiz()">↩ Try Again</button>
+</div>
+
+<script>
+const allQuestions = [
+  {
+    q: "What is the definition of quality (x) in a saturated liquid–vapor mixture?",
+    correct: "The ratio of the mass of vapor to the total mass of the mixture",
+    wrong: ["The ratio of the volume of vapor to the total volume","The ratio of the mass of liquid to the total mass","The temperature at which vaporization begins"]
+  },
+  {
+    q: "Which formula correctly represents the quality x?",
+    correct: "x = m_vapor / m_total",
+    wrong: ["x = m_liquid / m_total","x = V_vapor / V_total","x = m_vapor / m_liquid"]
+  },
+  {
+    q: "If m_total = m_liquid + m_vapor, what is the equivalent notation using subscripts f and g?",
+    correct: "m_total = m_f + m_g",
+    wrong: ["m_total = m_f – m_g","m_total = m_fg","m_total = m_g / m_f"]
+  },
+  {
+    q: "What does the subscript 'f' represent in thermodynamic property tables?",
+    correct: "Saturated liquid state",
+    wrong: ["Saturated vapor state","Superheated vapor","Critical point"]
+  },
+  {
+    q: "What does the subscript 'g' represent in thermodynamic property tables?",
+    correct: "Saturated vapor state",
+    wrong: ["Saturated liquid state","Subcooled liquid","Two-phase mixture"]
+  },
+  {
+    q: "For a saturated liquid–vapor mixture, what is the range of quality x?",
+    correct: "0 ≤ x ≤ 1",
+    wrong: ["x > 1","x < 0","x = 0 only"]
+  },
+  {
+    q: "What does a quality of x = 0 represent?",
+    correct: "Saturated liquid (all liquid, no vapor)",
+    wrong: ["Saturated vapor (all vapor)","Superheated vapor","50% liquid and 50% vapor"]
+  },
+  {
+    q: "What does a quality of x = 1 represent?",
+    correct: "Saturated vapor (all vapor, no liquid)",
+    wrong: ["Saturated liquid","Subcooled liquid","Critical point state"]
+  },
+  {
+    q: "The total volume V of a saturated mixture is given by V = V_f + V_g. What do V_f and V_g represent?",
+    correct: "Volume of saturated liquid and volume of saturated vapor respectively",
+    wrong: ["Mass of liquid and mass of vapor","Specific volume at liquid and vapor states","Temperature and pressure of the mixture"]
+  },
+  {
+    q: "Which equation correctly gives the average specific volume of a saturated mixture?",
+    correct: "v_avg = v_f + x · v_fg",
+    wrong: ["v_avg = x · v_f + v_g","v_avg = v_f – x · v_fg","v_avg = v_g – x · v_f"]
+  },
+  {
+    q: "What is v_fg defined as?",
+    correct: "v_fg = v_g – v_f",
+    wrong: ["v_fg = v_f – v_g","v_fg = v_f + v_g","v_fg = v_g / v_f"]
+  },
+  {
+    q: "Which equation is used to solve for quality x from specific volumes?",
+    correct: "x = (v_avg – v_f) / v_fg",
+    wrong: ["x = (v_g – v_avg) / v_fg","x = (v_avg – v_g) / v_f","x = v_fg / (v_avg – v_f)"]
+  },
+  {
+    q: "What are the SI units for specific volume in these equations?",
+    correct: "m³/kg",
+    wrong: ["kg/m³","m³/mol","L/kg"]
+  },
+  {
+    q: "On a P-v diagram, quality is related to horizontal distances. If x = AB/AC, what does point A represent?",
+    correct: "The saturated liquid state",
+    wrong: ["The saturated vapor state","The critical point","The average mixture state"]
+  },
+  {
+    q: "On a P-v or T-v diagram, where does a state of 50% quality (x = 0.5) lie?",
+    correct: "In the middle of the horizontal tie line connecting saturated liquid and vapor",
+    wrong: ["At the critical point","At the saturated vapor curve","At the saturated liquid curve"]
+  },
+  {
+    q: "The equation v_avg = (1 – x)v_f + xv_g is derived from dividing the total volume equation by which quantity?",
+    correct: "m_t (total mass)",
+    wrong: ["m_g (vapor mass)","m_f (liquid mass)","V (total volume)"]
+  },
+  {
+    q: "In the derivation of the mixture specific volume, which substitution leads to m_f = m_t – m_g?",
+    correct: "Using m_f + m_g = m_t and isolating m_f",
+    wrong: ["Using quality definition x = m_f/m_t","Using V = V_f + V_g directly","Using the specific volume ratio"]
+  },
+  {
+    q: "Quality is only defined for which thermodynamic region?",
+    correct: "The two-phase (saturated liquid–vapor) region under the dome",
+    wrong: ["Superheated vapor region","Compressed liquid region","Above the critical point"]
+  },
+  {
+    q: "At a given pressure, the numerator (v_avg – v_f) in equation 3-5 represents which distance on the P-v diagram?",
+    correct: "The distance between the actual mixture state and the saturated liquid state",
+    wrong: ["The total length of the saturation dome","The distance between saturated vapor and critical point","The specific volume at the critical point"]
+  },
+  {
+    q: "The denominator v_fg in equation 3-5 represents which distance on the P-v diagram?",
+    correct: "The total horizontal length connecting saturated liquid and saturated vapor states",
+    wrong: ["The distance from the actual state to the saturated vapor state","The height of the saturation dome","The specific volume difference between two pressures"]
+  }
+];
+
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+
+const LETTERS = ['A','B','C','D'];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function prepareQuestions() {
+  questions = shuffle([...allQuestions]).map(q => {
+    const options = shuffle([q.correct, ...q.wrong]);
+    return { ...q, options };
+  });
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('questionNum').textContent = `Q${String(current+1).padStart(2,'0')}`;
+  document.getElementById('questionText').textContent = q.q;
+  document.getElementById('counter').textContent = `QUESTION ${current+1} / 20`;
+  document.getElementById('progressBar').style.width = `${(current/20)*100}%`;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${LETTERS[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(btn, opt, q.correct);
+    container.appendChild(btn);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  fb.style.display = 'none';
+  document.getElementById('nextBtn').style.display = 'none';
+}
+
+function selectAnswer(btn, selected, correct) {
+  if (answered) return;
+  answered = true;
+
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  if (selected === correct) {
+    btn.classList.add('correct');
+    score++;
+    fb.className = 'feedback correct';
+    fb.innerHTML = `<strong>✓ Correct!</strong> ${correct}`;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback wrong';
+    fb.innerHTML = `<strong>✗ Incorrect.</strong> The correct answer is: <strong>${correct}</strong>`;
+    // Highlight correct
+    allBtns.forEach(b => {
+      if (b.querySelector('span:last-child').textContent === correct) {
+        b.classList.add('correct');
+      }
+    });
+  }
+  fb.style.display = 'block';
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= 20) {
+    showResult();
+  } else {
+    document.getElementById('quizCard').style.animation = 'none';
+    document.getElementById('quizCard').offsetHeight;
+    document.getElementById('quizCard').style.animation = '';
+    loadQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  document.getElementById('counter').style.display = 'none';
+  document.getElementById('progressBar').style.width = '100%';
+  const rc = document.getElementById('resultCard');
+  rc.style.display = 'block';
+  document.getElementById('finalScore').textContent = score;
+
+  let msg;
+  const pct = score / 20;
+  if (pct === 1) msg = "🏆 Perfect score! You've mastered saturated mixtures.";
+  else if (pct >= 0.85) msg = "🎯 Excellent work! Strong understanding of the topic.";
+  else if (pct >= 0.65) msg = "📚 Good effort! Review a few concepts and try again.";
+  else msg = "💡 Keep studying! Review the slides and give it another shot.";
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  prepareQuestions();
+  document.getElementById('resultCard').style.display = 'none';
+  document.getElementById('quizCard').style.display = 'block';
+  document.getElementById('counter').style.display = 'block';
+  loadQuestion();
+}
+
+prepareQuestions();
+loadQuestion();
+</script>
+</body>
+</html>
